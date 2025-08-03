@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temperature Converter</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    --card-bg: #ffffff;
+    --text-color: #333;
+    --result-color: #6a11cb;
+    --button-gradient: linear-gradient(90deg, #ff512f 0%, #dd2476 100%);
+  }
+  body.dark {
+    --bg-gradient: linear-gradient(135deg, #141E30 0%, #243B55 100%);
+    --card-bg: #1f1f1f;
+    --text-color: #f4f4f4;
+    --result-color: #00d4ff;
+    --button-gradient: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+  }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--bg-gradient);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    color: var(--text-color);
+    transition: background 0.5s, color 0.3s;
+  }
+  .container {
+    background: var(--card-bg);
+    padding: 30px 25px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    width: 340px;
+    text-align: center;
+    animation: fadeIn 1s ease-in-out;
+    transition: background 0.3s;
+  }
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+  h2 {
+    margin-bottom: 15px;
+    font-size: 22px;
+    color: var(--result-color);
+  }
+  label {
+    display: block;
+    text-align: left;
+    margin: 10px 0 5px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-color);
+  }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 15px;
+    transition: 0.3s;
+    background: #fff;
+    color: #000;
+  }
+  body.dark input, body.dark select {
+    background: #2c2c2c;
+    color: #f4f4f4;
+    border: 2px solid #555;
+  }
+  input:focus, select:focus {
+    border-color: var(--result-color);
+    box-shadow: 0 0 5px var(--result-color);
+  }
+  .result {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 15px 0;
+    color: var(--result-color);
+  }
+  .btn {
+    width: 100%;
+    background: var(--button-gradient);
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-bottom: 10px;
+  }
+  .btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+  .copy-btn {
+    background: #4CAF50;
+  }
+  .copy-btn:hover {
+    background: #3e9e41;
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .switch input {
+    display: none;
+  }
+  .slider {
+    width: 50px;
+    height: 25px;
+    background: #ccc;
+    border-radius: 25px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  input:checked + .slider {
+    background: #2575fc;
+  }
+  input:checked + .slider::before {
+    transform: translateX(25px);
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>🌡 Temperature Converter</h2>
+    <label for="tempInput">Enter Temperature</label>
+    <input type="text" id="tempInput" placeholder="e.g. 72F, 25C, 300K">
+    <label for="unitSelect">Type</label>
+    <select id="unitSelect">
+      <option value="celsius">Celsius</option>
+      <option value="fahrenheit">Fahrenheit</option>
+      <option value="kelvin">Kelvin</option>
+    </select>
+    <div class="result" id="result">Result: --</div>
+    <button class="btn" onclick="convertTemp()">Convert</button>
+    <button class="btn copy-btn" onclick="copyResult()">📋 Copy Result</button>
+    <div class="switch">
+      <label>
+        <input type="checkbox" id="darkToggle" onchange="toggleDarkMode()">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+<script>
+  const tempInput = document.getElementById('tempInput');
+  const unitSelect = document.getElementById('unitSelect');
+  const resultDiv = document.getElementById('result');
+  const darkToggle = document.getElementById('darkToggle');
+
+  tempInput.addEventListener('input', convertTemp);
+  unitSelect.addEventListener('change', convertTemp);
+
+  function detectUnit(input) {
+    const match = input.match(/([-+]?[0-9]*\.?[0-9]+)([CFKcfk])?/);
+    if (!match) return { value: NaN, unit: unitSelect.value };
+    const value = parseFloat(match[1]);
+    const unit = match[2] ? match[2].toLowerCase() : unitSelect.value[0];
+    if (unit === 'c') return { value, unit: 'celsius' };
+    if (unit === 'f') return { value, unit: 'fahrenheit' };
+    if (unit === 'k') return { value, unit: 'kelvin' };
+    return { value, unit: unitSelect.value };
+  }
+
+  function convertTemp() {
+    const inputVal = tempInput.value.trim();
+    const { value: temp, unit } = detectUnit(inputVal);
+    if (isNaN(temp)) {
+      resultDiv.innerHTML = "❌ Please enter a valid temperature!";
+      resultDiv.style.color = "red";
+      return;
+    }
+    let converted = '';
+    resultDiv.style.color = "var(--result-color)";
+
+    if (unit === 'celsius') {
+      converted = `${((temp * 9/5) + 32).toFixed(2)} °F / ${(temp + 273.15).toFixed(2)} K`;
+    } else if (unit === 'fahrenheit') {
+      const toC = (temp - 32) * 5/9;
+      converted = `${toC.toFixed(2)} °C / ${(toC + 273.15).toFixed(2)} K`;
+    } else if (unit === 'kelvin') {
+      const toC = temp - 273.15;
+      converted = `${toC.toFixed(2)} °C / ${((toC * 9/5) + 32).toFixed(2)} °F`;
+    }
+
+    resultDiv.innerHTML = `✅ Result: ${converted}`;
+  }
+
+  function copyResult() {
+    const text = resultDiv.textContent.replace("✅ Result: ", "");
+    if (text === "--" || text.includes("❌")) return;
+    navigator.clipboard.writeText(text);
+    alert("✅ Result copied to clipboard!");
+  }
+
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark');
+  }
+</script>
+</body>
+</html>
